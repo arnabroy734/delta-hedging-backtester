@@ -44,7 +44,7 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
     V = row0["V"]
     K = row0["K"]
 
-    iv, cash, position, hedge_error = setup(
+    iv, cash, position, hedge_error, option_val_calc = setup(
         K=K,
         r=r,
         spot_S=S,
@@ -62,7 +62,7 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
 
     logs.append([
         T_prev, S, iv, delta, position,
-        portfolio, liability, hedge_error
+        portfolio, liability, hedge_error, option_val_calc
     ])
 
     # ---------- DELTA HEDGE LOOP ----------
@@ -82,7 +82,7 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
 
         if T > 0:
 
-            iv, cash, position, hedge_error = delta_hedge(
+            iv, cash, position, hedge_error, option_val_calc = delta_hedge(
                 K=K,
                 r=r,
                 spot_S=S,
@@ -114,6 +114,7 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
 
             iv = None
             delta = None
+            option_val_calc = None
             position = 0
 
             portfolio = cash
@@ -121,7 +122,7 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
 
         logs.append([
             T, S, iv, delta, position,
-            portfolio, liability, hedge_error
+            portfolio, liability, hedge_error, option_val_calc
         ])
 
         T_prev = T
@@ -137,7 +138,8 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
             "Position",
             "Portfolio",
             "Liability",
-            "Cumulative Hedge Error"
+            "Cumulative Hedge Error",
+            "Option Calc"
         ]
     )
 
@@ -165,6 +167,8 @@ def backtest(file_path: str, r: float, lot_size: int, n_lots: int = 1, ignore_co
 
     # Plot
     plotter(log_df, run_folder, lot_size, n_lots)
+    # Hedge error analysis
+    analyse_hedge_error(log_df, K, run_folder, lot_size)
 
     print(f"Backtest completed")
     print(f"Transaction log saved to : {save_path}")

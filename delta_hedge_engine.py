@@ -28,12 +28,13 @@ def setup(K: int,r: float,
     portfolio_value = cash + stock_holding
     option_value = option_price*lot_size*n_lots
     hedge_error = portfolio_value - option_value
+    option_val_calc = black_scholes_call(spot_S, K, r, T, iv)
     if verbose:
         print("--------- Hedge Setup ----------") 
         print(f'Portfolio : {portfolio_value:0.2f} (Cash : {cash:0.2f} + Stock : {stock_holding:0.2f}) | Option val : {option_value: 0.2f} | Cumulative error : {hedge_error}')
         print(f"IV : {iv:0.3f}, Delta : {delta:0.3f}, stocks held: {position:0.2f}") 
         print(f"\n")
-    return iv, cash, position, hedge_error
+    return iv, cash, position, hedge_error, option_val_calc
 
 def delta_hedge(K:int, r:float, spot_S:float, option_price:float,
             T: float, lot_size: int,
@@ -63,6 +64,7 @@ def delta_hedge(K:int, r:float, spot_S:float, option_price:float,
     portfolio_value = cash + new_position*spot_S
     option_value = option_price*lot_size*n_lots
     hedge_error = portfolio_value - option_value
+    option_val_calc = black_scholes_call(spot_S, K, r, T, iv)
     if verbose:
         print(f"--------- Time to Expiry : {int(T*365)} Days----------") 
         if diff_position > 0: 
@@ -72,7 +74,7 @@ def delta_hedge(K:int, r:float, spot_S:float, option_price:float,
         print(f'Portfolio : {portfolio_value:0.2f} | Option val : {option_value: 0.2f} | Cumulative error : {hedge_error:0.2f}')
         print(f"IV : {iv:0.3f}, Delta : {delta:0.3f}, stocks held: {new_position:0.2f}") 
         print(f"\n")
-    return iv, cash, new_position, hedge_error
+    return iv, cash, new_position, hedge_error, option_val_calc
 
 
 def settle(K: int, spot_S: float, lot_size: int,
