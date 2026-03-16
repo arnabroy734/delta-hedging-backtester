@@ -1,43 +1,70 @@
 # Options Data Preprocessing Script
 
-This script preprocesses raw options CSV data and extracts the required fields for further analysis.
+This script preprocesses raw options and futures CSV data and merges them into a clean file for further analysis.
 
 ## Features
 
 The script performs the following steps:
 
-1. Reads a CSV file containing options data.
-2. Validates input arguments.
+1. Reads an options CSV file and a futures CSV file.
+2. Validates all input arguments.
 3. Cleans column names by removing leading and trailing spaces.
 4. Converts `Date` and `Expiry` columns to proper datetime format.
-5. Filters rows where `Date >= start_date`.
-6. Computes time to maturity:
+5. Filters rows where `Date >= start_date` in both files.
+6. Computes time to maturity `T` in days:
 
-(in days)
+$$T = \text{Expiry} - \text{Date} \quad \text{(in calendar days)}$$
 
-7. Keeps only the following columns:
+7. Keeps and renames the following columns:
 
-- `T`
-- `Close`
-- `Underlying Value`
+**Options file:**
 
-8. Renames columns:
+| Original         | New |
+|------------------|-----|
+| Close            | V   |
+| Underlying Value | S   |
+| Strike Price     | K   |
+| T                | T   |
+
+**Futures file:**
 
 | Original | New |
-|--------|--------|
-| Close | V |
-| Underlying Value | S |
-| T | T |
+|----------|-----|
+| Close    | F   |
+| Date     | Date|
 
-9. Saves the processed data into a folder named `preprocessed`.
+8. Merges options and futures on `Date` (inner join).
+9. Final output contains the following columns:
+
+| Column | Meaning                        |
+|--------|-------------------------------|
+| Date   | Trading date                   |
+| T      | Time to expiry (calendar days) |
+| V      | Option closing price           |
+| S      | Underlying spot price          |
+| F      | Futures closing price          |
+
+10. Saves the processed data into a folder named `preprocessed`.
 
 If the folder does not exist, it will be created automatically.
 
 ---
 
+## Usage
 ```bash
-python preprocess.py <csv_file_path> <start_date>
+python preprocess.py <options_csv> <futures_csv> <start_date>
 ```
+
+### Example
+```bash
+python preprocess.py axisbank_options.csv axisbank_futures.csv 01-01-2026
+```
+
+- `start_date` must be in `dd-mm-yyyy` format.
+
+---
+
+---
 
 # Backtesting the Delta Hedge Strategy
 
@@ -57,14 +84,12 @@ The backtest simulates:
 
 The backtest expects a **preprocessed CSV file** with the following columns:
 
-| Column | Meaning |
-|------|------|
-| T | Time to expiry (in days) |
-| S | Underlying spot price |
-| V | Option price |
-| K | Strike price |
-
-
+| Column | Meaning                        |
+|--------|-------------------------------|
+| T      | Time to expiry (in days)       |
+| S      | Underlying spot price          |
+| V      | Option price                   |
+| K      | Strike price                   |
 
 Notes:
 
@@ -76,27 +101,27 @@ Notes:
 ## Running the Backtest
 
 Basic command:
-
 ```bash
 python backtest.py <preprocessed_csv> <interest_rate> <lot_size>
 ```
 
-Example:
+### Example
 ```bash
 python backtest.py preprocessed/axisbank.csv 0.05 75
 ```
 
-Optional Arguments
-Number of Option Lots
+---
 
-By default the engine hedges 1 lot.
+## Optional Arguments
 
-To hedge multiple lots:
+### Number of Option Lots
+
+By default the engine hedges 1 lot. To hedge multiple lots:
 ```bash
 python backtest.py preprocessed/axisbank.csv 0.05 75 --n_lots 3
 ```
 
-Ignore Interest Compounding
+### Ignore Interest Compounding
 
 To disable cash compounding between hedge steps:
 ```bash

@@ -32,9 +32,9 @@ def solve_BS_cn(
         delta = (solution_matrix[idx, -1] - solution_matrix[idx-1, -1])/(spot_S*delta_x)
     return solution_matrix[idx, -1], delta
 
-def find_IV_delta(T, K, r, spot_S, market_price, max_iter=100, tol=1e-3, verbose = True, method = 'numerical'):
+def find_IV_delta(T, K, r, spot_S, market_price, max_iter=500, tol=0.1, verbose = True, method = 'numerical'):
     """Find IV at time 0 at spot price, method is 'numerical' or 'closedform'"""
-    sigma_a = 0.01
+    sigma_a = 0.0001
     sigma_b = 5.0
     for iter in range(max_iter): 
         # print(T, K, r, sigma, spot_S)
@@ -49,7 +49,8 @@ def find_IV_delta(T, K, r, spot_S, market_price, max_iter=100, tol=1e-3, verbose
             sigma_a = mid_sigma
         if verbose:
             print(f"Iter - {iter+1} | sigma : {sigma_a, sigma_b} | Diff : {solution - market_price}")
-        if sigma_b - sigma_a < tol: 
+        # if sigma_b - sigma_a < tol: 
+        if abs(solution - market_price) < tol: 
             if verbose:
                 print(f"Tolerance reached")
             break 
