@@ -66,7 +66,7 @@ def merge_options_futures(opt_df: pd.DataFrame, fut_df: pd.DataFrame) -> pd.Data
     """Merge options and futures on Date, keep Date in final output."""
     merged = pd.merge(opt_df, fut_df, on="Date", how="inner")
     merged = merged[["Symbol","Date", "T", "V", "S","K","F"]]
-    # merged = merged.sort_values("T", ascending=False).reset_index(drop=True)
+    merged = merged.sort_values("T", ascending=False).reset_index(drop=True)
     return merged
 
 def save_output(df: pd.DataFrame, input_file: str):

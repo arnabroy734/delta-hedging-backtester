@@ -53,7 +53,7 @@ def run_simulation(file: str, tc_rate: float, r: float = 0.05, num_paths: int = 
 
     # --- Load data ---
     df = pd.read_csv(file)
-    
+    df = df.sort_values("T", ascending=False).reset_index(drop=True)
     row0 = df.iloc[0]
 
     S0     = row0['S']

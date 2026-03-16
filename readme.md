@@ -127,3 +127,77 @@ To disable cash compounding between hedge steps:
 ```bash
 python backtest.py preprocessed/axisbank.csv 0.05 75 --ignore_compounding
 ```
+
+# Monte Carlo Delta Hedging Simulation
+
+After running the backtest on empirical data, you can run a **Monte Carlo simulation** to study the theoretical behaviour of delta hedging under different rebalancing frequencies and transaction costs.
+
+The simulation:
+
+1. Extracts starting conditions (S0, K, T, IV) from the first row of the cleaned CSV
+2. Simulates 1000 GBM price paths using the implied volatility as the volatility parameter
+3. Runs a delta hedging strategy on each path for three rebalancing frequencies
+4. Computes terminal hedging error for each path and frequency
+5. Calculates VaR and ES at 95% and 99% confidence levels
+6. Compares hedged vs unhedged risk metrics
+
+---
+
+## Input Data Format
+
+Same as the backtest --- a preprocessed CSV with columns:
+
+| Column | Meaning                        |
+|--------|-------------------------------|
+| T      | Time to expiry (in days)       |
+| S      | Underlying spot price          |
+| V      | Option price                   |
+| K      | Strike price                   |
+
+---
+
+## Running the Simulation
+
+Basic command:
+```bash
+python monte_carlo.py <preprocessed_csv> <tc_rate>
+```
+
+### Example
+```bash
+python monte_carlo.py preprocessed/axisbank.csv 0.001
+```
+
+### Optional Arguments
+
+| Argument | Default | Meaning |
+|----------|---------|---------|
+| `--r` | 0.05 | Risk-free rate |
+| `--num_paths` | 1000 | Number of simulated paths |
+```bash
+python monte_carlo.py preprocessed/axisbank.csv 0.001 --r 0.06 --num_paths 1000
+```
+
+---
+
+## Output
+
+Results are saved in `monte_carlo/TC_<tc_rate>pct/`:
+
+| File | Description |
+|------|-------------|
+| `var_es_results.csv` | VaR and ES for each frequency and unhedged |
+| `error_distribution.png` | Terminal error distributions by rebalancing frequency |
+| `hedged_vs_unhedged.png` | Hedged vs unhedged error distribution comparison |
+
+---
+
+## Rebalancing Frequencies
+
+| Frequency | Steps per Day |
+|-----------|--------------|
+| Daily | 1 |
+| Half-Daily | 2 |
+| Hourly | 6 |
+
+Higher rebalancing frequency reduces terminal hedging error but increases transaction costs.
